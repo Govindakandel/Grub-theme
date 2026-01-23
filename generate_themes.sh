@@ -1,64 +1,37 @@
-#!/usr/bin/env bash
+#!/bin/bash
 set -e
 
-# ===============================
-# GCODER GRUB THEME GENERATOR
-# ONE THEME PER IMAGE
-# ===============================
-
 BASE_DIR="base"
-THEMES_DIR="themes"
 VARIANTS_DIR="variants"
+RELEASES_DIR="releases"
 
-GREEN="\033[0;32m"
-RED="\033[0;31m"
-RESET="\033[0m"
+GREEN='\033[0;32m'
+NC='\033[0m'
 
-# -------------------------------
-# Check base
-# -------------------------------
-for file in theme.txt Fira_Code.pf2 Pacifico-Boot.pf2; do
-  if [[ ! -f "${BASE_DIR}/${file}" ]]; then
-    echo -e "${RED}✖ Missing ${file} in base/${RESET}"
-    exit 1
-  fi
+echo -e "${GREEN}Generating theme releases from variants...${NC}"
+
+rm -rf "$RELEASES_DIR"
+mkdir -p "$RELEASES_DIR"
+
+# Loop over each PNG file in variants
+for variant_img in "$VARIANTS_DIR"/*.png; do
+    [ -f "$variant_img" ] || continue
+    variant_name=$(basename "$variant_img" .png)
+    echo -e "${GREEN}Creating theme for variant: $variant_name${NC}"
+
+    # Copy base to release folder
+    THEME_RELEASE_DIR="$RELEASES_DIR/$variant_name"
+    cp -r "$BASE_DIR" "$THEME_RELEASE_DIR"
+
+    # Replace background.png
+    cp "$variant_img" "$THEME_RELEASE_DIR/background.png"
+
+    # Create zip release
+    pushd "$RELEASES_DIR" > /dev/null
+    zip -r "${variant_name}.zip" "$variant_name"
+    popd > /dev/null
+
+    echo -e "${GREEN}Release created: $RELEASES_DIR/${variant_name}.zip${NC}"
 done
 
-# -------------------------------
-# Loop over all images in variants/
-# -------------------------------
-shopt -s nullglob
-for img in "${VARIANTS_DIR}"/*.{png,jpg,jpeg}; do
-  [[ -f "$img" ]] || continue
-
-  IMG_NAME=$(basename "$img")
-  THEME_NAME="${IMG_NAME%.*}"       # strip extension
-  OUTPUT_DIR="${THEMES_DIR}/${THEME_NAME}"
-
-  echo -e "${GREEN}▶ Generating theme: ${THEME_NAME} from ${IMG_NAME}${RESET}"
-
-  # Clean / create output folder
-  rm -rf "$OUTPUT_DIR"
-  mkdir -p "$OUTPUT_DIR"
-
-  # Copy base files
-  cp "${BASE_DIR}/theme.txt" "$OUTPUT_DIR/"
-  cp "${BASE_DIR}/Fira_Code.pf2" "$OUTPUT_DIR/"
-  cp "${BASE_DIR}/Pacifico-Boot.pf2" "$OUTPUT_DIR/"
-
-  # Copy image and rename as background
-  cp "$img" "$OUTPUT_DIR/$IMG_NAME"
-
-  # Update theme.txt desktop-image
-  sed -i "s|^desktop-image:.*|desktop-image: \"$IMG_NAME\"|" "$OUTPUT_DIR/theme.txt"
-
-  echo -e "${GREEN}✔ Theme ${THEME_NAME} created with background ${IMG_NAME}${RESET}"
-done
-
-echo -e "${GREEN}✔ All variant themes generated in ${THEMES_DIR}/${RESET}"
-echo
-echo "To install a theme:"
-echo "  sudo cp -r themes/<theme-name> /boot/grub/themes/"
-echo "  sudo nano /etc/default/grub"
-echo "  GRUB_THEME=\"/boot/grub/themes/<theme-name>/theme.txt\""
-echo "  sudo update-grub"
+echo -e "${GREEN}All variants processed!${NC}"
