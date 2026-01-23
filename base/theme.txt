@@ -45,14 +45,19 @@ selected-background-color:"#ff69B480"
 selected-font-color:"#ffffff"
 
 
+# for icons 
++ "Ubuntu".icon = "icons/ubuntu.png"
++ "Windows".icon = "icons/windows.png"
+
+
 
 # Timeout
-timeout-font: "Fira_menu-background-color: "#00000080"
 
-menu-selected-color: "#000000"
-menu-selected-background-color: "#FFA500"
-Code.pf2 20"
-timeout-color: "#FFFFFF"
-timeout-left: "50%"
-timeout-top: "80%"
-timeout-align: "center"
++ timeout-bar: true
++ timeout-bar-color: "#FF69B4"
++ timeout-bar-background-color: "#FFFFFF20"
++ timeout-bar-box-shadow: "0 0 15px #FF69B4"
++ timeout-bar-left: 150
++ timeout-bar-width: 860
++ timeout-bar-bottom: 150
++ timeout-bar-height: 57
